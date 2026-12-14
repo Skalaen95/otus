@@ -1,0 +1,6 @@
+{
+  "LOG_DIR": "./examples/logs",
+  "REPORT_DIR": "./examples/reports",
+  "REPORT_SIZE": 100,
+  "LOG_FILE": null
+}

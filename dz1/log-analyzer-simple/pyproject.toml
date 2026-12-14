@@ -1,0 +1,57 @@
+[project]
+name = "simple-nginx-log-analyzer"
+version = "1.0.0"
+description = "Анализатор access-логов nginx"
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+dependencies = ["structlog>=24.1,<26"]
+
+[project.scripts]
+log-analyzer = "log_analyzer.log_analyzer:main"
+
+[tool.poetry]
+packages = [{ include = "log_analyzer", from = "src" }]
+include = [
+  { path = "src/log_analyzer/templates/*.html", format = ["sdist", "wheel"] },
+  { path = "src/log_analyzer/templates/*.js", format = ["sdist", "wheel"] },
+]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=7.4,<9"
+pytest-cov = ">=4.1,<7"
+black = ">=24.1,<26"
+isort = ">=5.13,<7"
+mypy = ">=1.8,<2"
+ruff = ">=0.3,<1"
+pre-commit = ">=3.6,<5"
+
+[build-system]
+requires = ["poetry-core>=1.8"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["src/log_analyzer"]
+branch = true

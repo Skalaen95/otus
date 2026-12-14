@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отчёт анализатора логов</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; }
+    body { margin: 2rem; color: #172033; background: #f6f8fb; }
+    h1 { font-size: 1.5rem; }
+    .hint { color: #5d687a; }
+    .table-wrap { overflow-x: auto; background: white; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e6eaf0; text-align: right; }
+    th { background: #263750; color: white; cursor: pointer; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    td:first-child { max-width: 640px; overflow-wrap: anywhere; }
+    tbody tr:hover { background: #eef4ff; }
+    .empty { padding: 2rem; text-align: center; color: #5d687a; }
+  </style>
+</head>
+<body>
+  <h1>Статистика времени обработки URL</h1>
+  <p class="hint">Нажмите на заголовок столбца, чтобы отсортировать таблицу.</p>
+  <div class="table-wrap">
+    <table id="report">
+      <thead>
+        <tr>
+          <th>URL</th>
+          <th>count</th>
+          <th>count_perc</th>
+          <th>time_sum</th>
+          <th>time_perc</th>
+          <th>time_avg</th>
+          <th>time_max</th>
+          <th>time_med</th>
+        </tr>
+      </thead>
+      <tbody id="report-body"></tbody>
+    </table>
+    <div id="empty" class="empty" hidden>Нет данных для отображения.</div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="jquery.tablesorter.min.js"></script>
+  <script>
+    $(function () {
+      var rows = $table_json;
+      var columns = [
+        "url", "count", "count_perc", "time_sum",
+        "time_perc", "time_avg", "time_max", "time_med"
+      ];
+      var body = $("#report-body");
+
+      $.each(rows, function (_, row) {
+        var tr = $("<tr>");
+        $.each(columns, function (_, column) {
+          $("<td>").text(row[column]).appendTo(tr);
+        });
+        body.append(tr);
+      });
+
+      if (rows.length === 0) {
+        $("#report").hide();
+        $("#empty").prop("hidden", false);
+      } else {
+        $("#report").tablesorter();
+      }
+    });
+  </script>
+</body>
+</html>

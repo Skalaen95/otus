@@ -10,6 +10,10 @@ class Config(BaseModel):
     REPORT_DIR: str = None
     REPORT_SIZE: int = 0
 
+class ConfigError(Exception):
+    """Базовая ошибка конфигурации"""
+    pass
+
 def find_latest_nginx_log_files(path):
     files = list(Path(path).glob('nginx_access_ui.log*'))
     if files:
@@ -42,13 +46,18 @@ def get_newest_file(directory): # добавить слияние конфиго
     print(newest_file)
     return newest_file
 
-def merge_configs(default_config, config_path):
-    with open(default_config, "r") as default:
-        config_default = Config(**json.load(default))
-        print("hjkljkl", config_default.LOG_DIR)
-    with open(config_path, "r") as conf:
-        config_conf = Config(**json.load(conf))
-        print("jkljkl", config_conf.LOG_DIR)
+def read_configs(config_path):
+    # with open(default_config, "r") as default:
+    #     config_default = Config(**json.load(default))
+    #     print("hjkljkl", config_default.LOG_DIR)
+    try:
+        with open(config_path, "r") as conf:
+            config = Config(**json.load(conf))
+            print("jkljkl", config.LOG_DIR)
+            return config
+    except BaseException as e:
+        raise ConfigError(f"Возникла ошибка с файлом конфигурации ", {config_path})
+
 
 
 
@@ -66,8 +75,21 @@ def read_config(config_path):
 
 
 if __name__ == "__main__":
-    config_file = parse_args()
-    default_config = "./conf/config.json"
-    merge_configs(default_config, config_file)
+    config_path = parse_args()
+    config_path_default = "./conf/config.json"
+    if config_path == config_path_default:
+        config = read_configs(config_path_default)
+    else:
+        config = read_configs(config_path_default)
+        config_file_new = read_configs(config_path)
+        current_data_new = config_file_new.model_dump()
+        current_data = config.model_dump()
+        for field_name, value in current_data.items():
+            if value is None or value == 0:
+                pass
+
+
+
+    #print("hjhkjhkjhjk", config_file)
     get_newest_file("./nginx-logs")
     #find_latest_nginx_log_files("./nginx-logs")
